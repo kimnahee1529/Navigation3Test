@@ -1,33 +1,27 @@
 package com.example.mytestnavigation
 
+import CpuOnMain
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material3.Button
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
-import com.example.mytestnavigation.ui.theme.MyTestNavigationTheme
 import kotlinx.coroutines.flow.distinctUntilChanged
 import timber.log.Timber
 
 
 private data object LoginA
 private data class LoginB(val id: String)
-private data object MainA
-private data object MainB
+private data object CpuOnDefault
+private data object CpuOnMain
+private data object NetworkWaitOnIo
+private data object NetworkWaitMain
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -56,30 +50,49 @@ class MainActivity : ComponentActivity() {
                     when (key) {
                         is LoginA -> NavEntry(key) {
                             LoginA(
-                               onGoLoginB = { backStack.add(LoginB(id="123"))}
+                               onGoLoginB = {
+                                   backStack.clear()
+                                   backStack.add(LoginB(id="123"))}
                             )
                         }
                         is LoginB -> NavEntry(key) {
                             LoginB(
                                 id = key.id,
-                                onGoMainA = {
-                                    backStack.clear()
-                                    backStack.add(MainA)
+                                onGoToCpuTest = {
+                                    backStack.add(CpuOnDefault)
+                                },
+                                onGoToNetworkTest = {
+                                    backStack.add(NetworkWaitOnIo)
                                 }
                             )
                         }
-                        is MainA -> NavEntry(key) {
-                            MainA(
+                        is CpuOnDefault -> NavEntry(key) {
+                            CpuOnDefault(
                                 onGoMainB = {
-                                    backStack.add(MainB)
+                                    backStack.add(CpuOnMain)
                                 }
                             )
                         }
-                        is MainB -> NavEntry(key) {
-                            MainB(
+                        is CpuOnMain -> NavEntry(key) {
+                            CpuOnMain(
                                 onGoMainA = {
-                                    backStack.clear()
-                                    backStack.add(MainA)
+                                    backStack.add(CpuOnDefault)
+                                }
+                            )
+                        }
+
+                        is NetworkWaitOnIo -> NavEntry(key) {
+                            NetworkWaitOnIo(
+                                onGoNext = {
+                                    backStack.add(NetworkWaitMain)
+                                }
+                            )
+                        }
+
+                        is NetworkWaitMain -> NavEntry(key) {
+                            NetworkWaitMain(
+                                onGoNext = {
+                                    backStack.add(NetworkWaitOnIo)
                                 }
                             )
                         }
